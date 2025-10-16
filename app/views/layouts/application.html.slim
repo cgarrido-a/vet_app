@@ -1,0 +1,60 @@
+doctype html
+html
+  head
+    title
+      = content_for(:title) || "Vet Clinic"
+    meta name="viewport" content="width=device-width,initial-scale=1"
+    meta name="apple-mobile-web-app-capable" content="yes"
+    meta name="mobile-web-app-capable" content="yes"
+    = csrf_meta_tags
+    = csp_meta_tag
+
+    = yield :head
+
+    / Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!)
+    /= tag.link rel: "manifest", href: pwa_manifest_path(format: :json)
+
+    link rel="icon" href="/icon.png" type="image/png"
+    link rel="icon" href="/icon.svg" type="image/svg+xml"
+    link rel="apple-touch-icon" href="/icon.png"
+
+    / Includes all stylesheet files in app/assets/stylesheets
+    = stylesheet_link_tag :app, "data-turbo-track": "reload"
+    = javascript_importmap_tags
+
+  body.bg-gray-50.min-h-screen
+    / Navigation
+    nav.bg-white.shadow-md.fixed.top-0.left-0.right-0.z-50.border-b.border-gray-200
+      .container.mx-auto.px-4
+        .flex.justify-between.items-center.h-16
+          .flex.items-center
+            = link_to root_path, class: "flex items-center space-x-2 hover:opacity-80 transition" do
+              span.text-3xl 🐾
+              span.text-2xl.font-bold.text-blue-600 Vet Clinic
+          .flex.items-center.gap-4
+            - if user_signed_in?
+              span.hidden.md:inline-block.text-gray-700.font-medium
+                | Hello, #{current_user.name}
+              - if current_user.veterinarian?
+                = link_to "Dashboard", veterinarians_dashboard_path, class: "text-blue-600 hover:text-blue-800 font-medium transition"
+              - else
+                = link_to "Dashboard", owners_dashboard_path, class: "text-blue-600 hover:text-blue-800 font-medium transition"
+                = link_to "My Pets", owners_pets_path, class: "text-blue-600 hover:text-blue-800 font-medium transition"
+              = button_to "Sign Out", destroy_user_session_path, method: :delete, class: "bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition font-medium shadow-sm"
+            - else
+              = link_to "Sign In", new_user_session_path, class: "text-blue-600 hover:text-blue-800 font-medium transition"
+              = link_to "Sign Up", new_user_registration_path, class: "bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition font-medium shadow-sm"
+
+    / Flash Messages
+    - if notice || alert
+      .container.mx-auto.px-4.mt-20
+        - if notice
+          .bg-green-100.border.border-green-400.text-green-700.px-4.py-3.rounded.mb-4
+            = notice
+        - if alert
+          .bg-red-100.border.border-red-400.text-red-700.px-4.py-3.rounded.mb-4
+            = alert
+
+    / Main Content
+    main.mt-20
+      = yield

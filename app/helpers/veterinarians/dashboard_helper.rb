@@ -1,0 +1,2 @@
+module Veterinarians::DashboardHelper
+end

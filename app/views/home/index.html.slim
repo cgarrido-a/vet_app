@@ -1,0 +1,61 @@
+.relative.bg-gradient-to-br.from-blue-600.via-blue-500.to-blue-700.text-white.overflow-hidden
+  .absolute.inset-0.bg-black.opacity-10
+  .relative.container.mx-auto.px-4.py-24.md:py-32
+    .max-w-3xl.mx-auto.text-center
+      h1.text-4xl.md:text-6xl.font-bold.mb-6.leading-tight
+        | Professional Care for Your Beloved Pets
+      p.text-xl.md:text-2xl.mb-10.text-blue-100
+        | Modern veterinary services with compassionate care and advanced technology
+
+      - unless user_signed_in?
+        .flex.flex-col.sm:flex-row.justify-center.gap-4
+          = link_to "Book Appointment", new_appointment_path, class: "bg-white text-blue-600 px-8 py-4 rounded-lg font-bold text-lg hover:bg-blue-50 transition shadow-lg transform hover:scale-105"
+          = link_to "Sign Up", new_user_registration_path, class: "bg-blue-800 text-white px-8 py-4 rounded-lg font-bold text-lg hover:bg-blue-900 transition shadow-lg"
+      - else
+        .flex.justify-center
+          - if current_user.veterinarian?
+            = link_to "Go to Dashboard →", veterinarians_dashboard_path, class: "bg-white text-blue-600 px-8 py-4 rounded-lg font-bold text-lg hover:bg-blue-50 transition shadow-lg transform hover:scale-105"
+          - else
+            = link_to "Go to Dashboard →", owners_dashboard_path, class: "bg-white text-blue-600 px-8 py-4 rounded-lg font-bold text-lg hover:bg-blue-50 transition shadow-lg transform hover:scale-105"
+
+/ Features Section
+.bg-white.py-20
+  .container.mx-auto.px-4
+    .text-center.mb-16
+      h2.text-3xl.md:text-4xl.font-bold.text-gray-800.mb-4 Why Choose Us?
+      p.text-xl.text-gray-600 We provide comprehensive veterinary services for your pets
+
+    .grid.md:grid-cols-3.gap-8.max-w-6xl.mx-auto
+      .bg-gradient-to-br.from-blue-50.to-white.p-8.rounded-xl.shadow-lg.hover:shadow-xl.transition.transform.hover:-translate-y-1
+        .text-5xl.mb-4 🏥
+        h3.text-2xl.font-bold.text-gray-800.mb-4 Expert Care
+        p.text-gray-600.leading-relaxed Our experienced veterinarians provide the highest quality care with state-of-the-art equipment
+
+      .bg-gradient-to-br.from-green-50.to-white.p-8.rounded-xl.shadow-lg.hover:shadow-xl.transition.transform.hover:-translate-y-1
+        .text-5xl.mb-4 📅
+        h3.text-2xl.font-bold.text-gray-800.mb-4 Easy Scheduling
+        p.text-gray-600.leading-relaxed Book appointments online 24/7 and choose your preferred veterinarian and time slot
+
+      .bg-gradient-to-br.from-purple-50.to-white.p-8.rounded-xl.shadow-lg.hover:shadow-xl.transition.transform.hover:-translate-y-1
+        .text-5xl.mb-4 📋
+        h3.text-2xl.font-bold.text-gray-800.mb-4 Digital Records
+        p.text-gray-600.leading-relaxed Access your pet's complete medical history, prescriptions, and test results anytime
+
+/ Services Section
+.bg-gray-50.py-20
+  .container.mx-auto.px-4
+    .max-w-4xl.mx-auto.text-center
+      h2.text-3xl.md:text-4xl.font-bold.text-gray-800.mb-12 Our Services
+      .grid.md:grid-cols-2.gap-6
+        .bg-white.p-6.rounded-lg.shadow-md.text-left
+          h4.font-bold.text-lg.text-blue-600.mb-2 🔬 Diagnostic Services
+          p.text-gray-600 Advanced laboratory and imaging services
+        .bg-white.p-6.rounded-lg.shadow-md.text-left
+          h4.font-bold.text-lg.text-blue-600.mb-2 💉 Vaccinations
+          p.text-gray-600 Complete vaccination programs for all pets
+        .bg-white.p-6.rounded-lg.shadow-md.text-left
+          h4.font-bold.text-lg.text-blue-600.mb-2 🏥 Surgery
+          p.text-gray-600 Modern surgical facilities and procedures
+        .bg-white.p-6.rounded-lg.shadow-md.text-left
+          h4.font-bold.text-lg.text-blue-600.mb-2 🦷 Dental Care
+          p.text-gray-600 Professional dental cleaning and treatments

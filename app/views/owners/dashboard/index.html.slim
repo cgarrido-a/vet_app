@@ -1,0 +1,84 @@
+.container.mx-auto.px-4.py-8
+  h1.text-4xl.font-bold.text-gray-800.mb-8 My Dashboard
+
+  / Quick Stats
+  .grid.md:grid-cols-3.gap-6.mb-8
+    .bg-white.p-6.rounded-lg.shadow-md
+      h3.text-lg.font-semibold.text-gray-600.mb-2 My Pets
+      p.text-3xl.font-bold.text-blue-600 = @pets.count
+    .bg-white.p-6.rounded-lg.shadow-md
+      h3.text-lg.font-semibold.text-gray-600.mb-2 Upcoming Appointments
+      p.text-3xl.font-bold.text-green-600 = @upcoming_appointments.count
+    .bg-white.p-6.rounded-lg.shadow-md
+      h3.text-lg.font-semibold.text-gray-600.mb-2 Medical Records
+      p.text-3xl.font-bold.text-purple-600 = @recent_medical_records.count
+
+  / Quick Actions
+  .bg-white.p-6.rounded-lg.shadow-md.mb-8
+    h2.text-2xl.font-bold.text-gray-800.mb-4 Quick Actions
+    .flex.gap-4.flex-wrap
+      = link_to "Book Appointment", new_appointment_path, class: "bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700"
+      = link_to "Manage My Pets", owners_pets_path, class: "bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700"
+      = link_to "View Medical Records", owners_medical_records_path, class: "bg-purple-600 text-white px-6 py-3 rounded-lg hover:bg-purple-700"
+
+  / My Pets
+  .bg-white.p-6.rounded-lg.shadow-md.mb-8
+    h2.text-2xl.font-bold.text-gray-800.mb-4 My Pets
+    - if @pets.any?
+      .grid.md:grid-cols-2.lg:grid-cols-3.gap-4
+        - @pets.each do |pet|
+          .border.border-gray-200.rounded-lg.p-4.hover:shadow-lg.transition
+            h3.text-xl.font-bold.text-gray-800.mb-2 = pet.name
+            p.text-gray-600
+              = pet.species
+              |  - #{pet.breed}
+            - if pet.birth_date
+              p.text-gray-500.text-sm
+                | Age: #{((Date.today - pet.birth_date) / 365).to_i} years
+            .mt-4.flex.gap-2
+              = link_to "View", owners_pet_path(pet), class: "text-blue-600 hover:text-blue-800 text-sm"
+              = link_to "Edit", edit_owners_pet_path(pet), class: "text-green-600 hover:text-green-800 text-sm"
+      .mt-4
+        = link_to "Add New Pet", new_owners_pet_path, class: "text-blue-600 hover:text-blue-800 font-semibold"
+    - else
+      p.text-gray-500.mb-4 You don't have any pets registered yet.
+      = link_to "Add Your First Pet", new_owners_pet_path, class: "bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 inline-block"
+
+  / Upcoming Appointments
+  .bg-white.p-6.rounded-lg.shadow-md.mb-8
+    h2.text-2xl.font-bold.text-gray-800.mb-4 Upcoming Appointments
+    - if @upcoming_appointments.any?
+      .space-y-4
+        - @upcoming_appointments.each do |appointment|
+          .border-l-4.border-blue-500.pl-4.py-2
+            h3.font-semibold.text-lg = appointment.pet.name
+            p.text-gray-600
+              | Dr. #{appointment.veterinarian.name}
+            p.text-gray-500.text-sm
+              = appointment.scheduled_at.strftime("%B %d, %Y at %I:%M %p")
+            p.text-xs.mt-1
+              span.px-2.py-1.rounded.bg-blue-100.text-blue-800
+                = appointment.status.titleize
+      .mt-4
+        = link_to "View All Appointments", owners_appointments_path, class: "text-blue-600 hover:text-blue-800 font-semibold"
+    - else
+      p.text-gray-500 No upcoming appointments.
+
+  / Recent Medical Records
+  .bg-white.p-6.rounded-lg.shadow-md
+    h2.text-2xl.font-bold.text-gray-800.mb-4 Recent Medical Records
+    - if @recent_medical_records.any?
+      .space-y-4
+        - @recent_medical_records.each do |record|
+          .border-l-4.border-green-500.pl-4.py-2
+            h3.font-semibold.text-lg = record.pet.name
+            p.text-gray-600
+              | Dr. #{record.veterinarian.name}
+            p.text-gray-500.text-sm
+              = record.visit_date.strftime("%B %d, %Y")
+            p.text-gray-700.mt-2 = truncate(record.diagnosis, length: 100)
+            = link_to "View Full Record", owners_medical_record_path(record), class: "text-blue-600 hover:text-blue-800 text-sm mt-2 inline-block"
+      .mt-4
+        = link_to "View All Medical Records", owners_medical_records_path, class: "text-blue-600 hover:text-blue-800 font-semibold"
+    - else
+      p.text-gray-500 No medical records yet.
