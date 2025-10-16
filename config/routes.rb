@@ -8,8 +8,12 @@ Rails.application.routes.draw do
   root "home#index"
 
   # Appointments
-  resources :appointments, only: [:new, :create, :show]
-  get 'available_slots/:veterinarian_id', to: 'appointments#available_slots', as: 'available_slots'
+  resources :appointments, only: [:new, :create, :show] do
+    collection do
+      get :available_slots
+      get :find_owner
+    end
+  end
 
   # Veterinarian routes
   namespace :veterinarians do

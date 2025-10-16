@@ -1,3 +1,207 @@
-div
-  h1.font-bold.text-4xl Appointments#new
-  p Find me in app/views/appointments/new.html.erb
+.container.mx-auto.px-4.py-8
+  .max-w-2xl.mx-auto
+    h1.text-3xl.font-bold.mb-6 Book an Appointment
+
+    = form_with model: @appointment, url: appointments_path, local: true, html: { class: 'space-y-6', id: 'appointment-form' } do |f|
+      - if @appointment.errors.any?
+        .bg-red-50.border.border-red-200.text-red-800.px-4.py-3.rounded.mb-4
+          h2.font-bold.mb-2 = "#{pluralize(@appointment.errors.count, 'error')} prohibited this appointment from being saved:"
+          ul.list-disc.list-inside
+            - @appointment.errors.full_messages.each do |message|
+              li = message
+
+      / Owner information section
+      - unless user_signed_in?
+        .bg-blue-50.border.border-blue-200.rounded-lg.p-6.mb-6
+          h2.text-lg.font-semibold.text-blue-900.mb-4 Owner Information
+
+          .form-group.mb-4
+            label.block.text-sm.font-medium.text-gray-700.mb-2 for="owner_rut" RUT
+            input#owner_rut.w-full.px-4.py-2.border.border-gray-300.rounded-md.focus:ring-2.focus:ring-blue-500.focus:border-blue-500 type="text" name="owner[rut]" placeholder="12345678-9" data-owner-target="rutInput"
+            p.text-sm.text-gray-500.mt-1 Enter RUT to check if you're already registered
+
+          .form-group.mb-4
+            label.block.text-sm.font-medium.text-gray-700.mb-2 for="owner_name" Name
+            input#owner_name.w-full.px-4.py-2.border.border-gray-300.rounded-md.focus:ring-2.focus:ring-blue-500.focus:border-blue-500 type="text" name="owner[name]" placeholder="Full name" data-owner-target="nameInput" required=true
+
+          .form-group.mb-4
+            label.block.text-sm.font-medium.text-gray-700.mb-2 for="owner_email" Email
+            input#owner_email.w-full.px-4.py-2.border.border-gray-300.rounded-md.focus:ring-2.focus:ring-blue-500.focus:border-blue-500 type="email" name="owner[email]" placeholder="email@example.com" data-owner-target="emailInput" required=true
+
+          .form-group
+            label.block.text-sm.font-medium.text-gray-700.mb-2 for="owner_phone" Phone
+            input#owner_phone.w-full.px-4.py-2.border.border-gray-300.rounded-md.focus:ring-2.focus:ring-blue-500.focus:border-blue-500 type="tel" name="owner[phone]" placeholder="+56 9 1234 5678" data-owner-target="phoneInput"
+
+      / Pet information section
+      .bg-gray-50.border.border-gray-200.rounded-lg.p-6.mb-6
+        h2.text-lg.font-semibold.text-gray-900.mb-4 Pet Information
+
+        - if user_signed_in?
+          .form-group
+            = f.label :pet_id, "Select Pet", class: 'block text-sm font-medium text-gray-700 mb-2'
+            = f.collection_select :pet_id, @pets, :id, :name, { prompt: 'Choose a pet' }, class: 'w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500'
+        - else
+          .form-group.mb-4
+            label.block.text-sm.font-medium.text-gray-700.mb-2 for="pet_name" Pet Name
+            input#pet_name.w-full.px-4.py-2.border.border-gray-300.rounded-md.focus:ring-2.focus:ring-blue-500.focus:border-blue-500 type="text" name="pet[name]" placeholder="Pet's name" required=true
+
+          .grid.grid-cols-2.gap-4.mb-4
+            .form-group
+              label.block.text-sm.font-medium.text-gray-700.mb-2 for="pet_species" Species
+              select#pet_species.w-full.px-4.py-2.border.border-gray-300.rounded-md.focus:ring-2.focus:ring-blue-500.focus:border-blue-500 name="pet[species]" required=true
+                option value="" Select species
+                option value="Dog" Dog
+                option value="Cat" Cat
+                option value="Bird" Bird
+                option value="Rabbit" Rabbit
+                option value="Other" Other
+
+            .form-group
+              label.block.text-sm.font-medium.text-gray-700.mb-2 for="pet_breed" Breed
+              input#pet_breed.w-full.px-4.py-2.border.border-gray-300.rounded-md.focus:ring-2.focus:ring-blue-500.focus:border-blue-500 type="text" name="pet[breed]" placeholder="Breed"
+
+          .grid.grid-cols-2.gap-4
+            .form-group
+              label.block.text-sm.font-medium.text-gray-700.mb-2 for="pet_birth_date" Birth Date
+              input#pet_birth_date.w-full.px-4.py-2.border.border-gray-300.rounded-md.focus:ring-2.focus:ring-blue-500.focus:border-blue-500 type="date" name="pet[birth_date]"
+
+            .form-group
+              label.block.text-sm.font-medium.text-gray-700.mb-2 for="pet_weight" Weight (kg)
+              input#pet_weight.w-full.px-4.py-2.border.border-gray-300.rounded-md.focus:ring-2.focus:ring-blue-500.focus:border-blue-500 type="number" step="0.1" name="pet[weight]" placeholder="0.0"
+
+      / Veterinarian selection
+      .form-group
+        = f.label :veterinarian_id, "Select Veterinarian", class: 'block text-sm font-medium text-gray-700 mb-2'
+        = f.collection_select :veterinarian_id, @veterinarians, :id, :name, { prompt: 'Choose a veterinarian' }, class: 'w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500', data: { appointment_target: 'veterinarianSelect' }
+
+      / Date selection
+      .form-group
+        = f.label :date, "Select Date", class: 'block text-sm font-medium text-gray-700 mb-2'
+        input type="date" id="appointment_date" name="appointment_date" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500" min=Date.today.to_s data-appointment-target="dateInput"
+
+      / Time slot selection
+      .form-group
+        = f.label :scheduled_at, "Select Time", class: 'block text-sm font-medium text-gray-700 mb-2'
+        #time-slots.grid.grid-cols-3.gap-2
+          .col-span-3.text-gray-500.text-center.py-4 Please select a veterinarian and date first
+
+      = f.hidden_field :scheduled_at, data: { appointment_target: 'scheduledAtInput' }
+
+      / Notes
+      .form-group
+        = f.label :notes, "Additional Notes (Optional)", class: 'block text-sm font-medium text-gray-700 mb-2'
+        = f.text_area :notes, rows: 4, class: 'w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500', placeholder: 'Any special requirements or information for the veterinarian...'
+
+      / Submit button
+      .form-group
+        = f.submit "Book Appointment", class: 'w-full bg-blue-600 text-white font-semibold py-3 px-6 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors'
+
+javascript:
+  document.addEventListener('DOMContentLoaded', function() {
+    const veterinarianSelect = document.querySelector('[data-appointment-target="veterinarianSelect"]');
+    const dateInput = document.querySelector('[data-appointment-target="dateInput"]');
+    const timeSlotsContainer = document.getElementById('time-slots');
+    const scheduledAtInput = document.querySelector('[data-appointment-target="scheduledAtInput"]');
+
+    // Owner RUT lookup functionality
+    const rutInput = document.querySelector('[data-owner-target="rutInput"]');
+    const nameInput = document.querySelector('[data-owner-target="nameInput"]');
+    const emailInput = document.querySelector('[data-owner-target="emailInput"]');
+    const phoneInput = document.querySelector('[data-owner-target="phoneInput"]');
+
+    if (rutInput) {
+      rutInput.addEventListener('blur', function() {
+        const rut = this.value.trim();
+        if (!rut) return;
+
+        fetch(`/appointments/find_owner?rut=${encodeURIComponent(rut)}`)
+          .then(response => response.json())
+          .then(data => {
+            if (data.found) {
+              nameInput.value = data.name || '';
+              emailInput.value = data.email || '';
+              phoneInput.value = data.phone || '';
+
+              // Make fields readonly if user exists
+              nameInput.readOnly = true;
+              emailInput.readOnly = true;
+              phoneInput.readOnly = true;
+
+              nameInput.classList.add('bg-gray-100');
+              emailInput.classList.add('bg-gray-100');
+              phoneInput.classList.add('bg-gray-100');
+            } else {
+              // Clear and enable fields for new user
+              nameInput.value = '';
+              emailInput.value = '';
+              phoneInput.value = '';
+
+              nameInput.readOnly = false;
+              emailInput.readOnly = false;
+              phoneInput.readOnly = false;
+
+              nameInput.classList.remove('bg-gray-100');
+              emailInput.classList.remove('bg-gray-100');
+              phoneInput.classList.remove('bg-gray-100');
+            }
+          })
+          .catch(error => {
+            console.error('Error finding owner:', error);
+          });
+      });
+    }
+
+    function loadAvailableSlots() {
+      const veterinarianId = veterinarianSelect.value;
+      const date = dateInput.value;
+
+      if (!veterinarianId || !date) {
+        timeSlotsContainer.innerHTML = '<div class="col-span-3 text-gray-500 text-center py-4">Please select a veterinarian and date first</div>';
+        return;
+      }
+
+      timeSlotsContainer.innerHTML = '<div class="col-span-3 text-gray-500 text-center py-4">Loading available slots...</div>';
+
+      fetch(`/appointments/available_slots?veterinarian_id=${veterinarianId}&date=${date}`)
+        .then(response => response.json())
+        .then(slots => {
+          if (slots.length === 0) {
+            timeSlotsContainer.innerHTML = '<div class="col-span-3 text-gray-500 text-center py-4">No available slots for this date</div>';
+            return;
+          }
+
+          timeSlotsContainer.innerHTML = '';
+          slots.forEach(slot => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'px-4 py-2 border border-gray-300 rounded-md hover:bg-blue-50 hover:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors';
+            button.textContent = slot.display;
+            button.dataset.time = slot.time;
+
+            button.addEventListener('click', function() {
+              // Remove selection from all buttons
+              timeSlotsContainer.querySelectorAll('button').forEach(btn => {
+                btn.classList.remove('bg-blue-600', 'text-white', 'border-blue-600');
+                btn.classList.add('border-gray-300');
+              });
+
+              // Add selection to clicked button
+              this.classList.remove('border-gray-300');
+              this.classList.add('bg-blue-600', 'text-white', 'border-blue-600');
+
+              // Set the hidden field value
+              scheduledAtInput.value = this.dataset.time;
+            });
+
+            timeSlotsContainer.appendChild(button);
+          });
+        })
+        .catch(error => {
+          console.error('Error loading slots:', error);
+          timeSlotsContainer.innerHTML = '<div class="col-span-3 text-red-500 text-center py-4">Error loading available slots</div>';
+        });
+    }
+
+    veterinarianSelect.addEventListener('change', loadAvailableSlots);
+    dateInput.addEventListener('change', loadAvailableSlots);
+  });
